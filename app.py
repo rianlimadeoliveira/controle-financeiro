@@ -7,21 +7,21 @@ from dotenv import load_dotenv
 import mysql.connector
 # Conector que conversa com o MySQL.
 
-from flask import Flask, jsonify
-# Flask é o servidor do site; jsonify transforma dados Python em JSON,
-# um formato de texto que o navegador (e o JavaScript) entendem bem.
+from flask import Flask, jsonify, render_template
+# render_template preenche um modelo HTML (da pasta templates) com dados.
 
 load_dotenv()
 # Lê o .env uma vez, quando o programa começa.
 
 app = Flask(__name__)
-# Cria o aplicativo.
+# Cria o aplicativo (o "garçom").
 
 app.json.ensure_ascii = False
-# Faz o JSON mostrar acentos normalmente (alimentação), sem códigos estranhos.
+# Faz o JSON mostrar acentos normalmente.
+
 
 def conectar():
-    # Função que abre uma conexão com o MySQL. Vamos chamá-la sempre que precisarmos do banco.
+    # Abre uma conexão com o MySQL.
     return mysql.connector.connect(
         host=os.getenv("DB_HOST"),
         # Endereço do servidor, lido do .env.
@@ -32,33 +32,42 @@ def conectar():
         database=os.getenv("DB_NAME"),
         # Nome do banco, lido do .env.
     )
-    # Devolve a conexão pronta para quem chamou a função.
+    # Devolve a conexão pronta.
 
 
-@app.route("/")
-def inicio():
-    # Página inicial (a mesma de antes).
-    return "Olá! Meu controle financeiro está funcionando."
-    # Texto que aparece no navegador.
-
-
-@app.route("/transacoes")
-def listar_transacoes():
-    # Nova rota: quando alguém acessar /transacoes, esta função responde.
+def buscar_transacoes():
+    # Função nova: vai ao banco e traz todas as transações.
     conexao = conectar()
-    # Abre a conexão com o banco.
+    # Abre a conexão.
     cursor = conexao.cursor(dictionary=True)
-    # dictionary=True faz cada linha vir como um "dicionário" (com nomes de coluna),
-    # em vez de uma lista solta de valores.
+    # Cada linha vem como dicionário (com o nome das colunas).
     cursor.execute("SELECT * FROM transacoes ORDER BY data DESC")
     # Pede todas as transações, da mais recente para a mais antiga.
     linhas = cursor.fetchall()
     # Pega todas as linhas que o MySQL devolveu.
     cursor.close()
     conexao.close()
-    # Fecha tudo: sempre fechar quando terminar.
-    return jsonify(linhas)
-    # Devolve as linhas em formato JSON para o navegador.
+    # Fecha tudo ao terminar.
+    return linhas
+    # Entrega a lista de transações para quem chamou a função.
+
+
+@app.route("/")
+def inicio():
+    # Página inicial: agora mostra a tabela.
+    transacoes = buscar_transacoes()
+    # Busca as transações no banco.
+    return render_template("index.html", transacoes=transacoes)
+    # Preenche o modelo index.html com a lista e entrega a página pronta.
+    # O nome "transacoes" é o mesmo usado dentro do HTML.
+
+
+@app.route("/transacoes")
+def listar_transacoes():
+    # Continua existindo: a mesma lista, em formato JSON.
+    return jsonify(buscar_transacoes())
+    # Vai ser útil mais tarde, para o gráfico.
+
 
 if __name__ == "__main__":
     # Só executa se o arquivo for rodado diretamente.

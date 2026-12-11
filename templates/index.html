@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle financeiro</title>
+    <style> 
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; }
+        /* Fonte simples, página centralizada e com largura máxima. */
+        table { width: 100%; border-collapse: collapse; }
+        /* A tabela ocupa a largura toda e sem espaço entre as bordas. */
+        th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
+        /* Espaço interno nas células, uma linha cinza embaixo e texto à esquerda. */
+        .receita { color: green; }
+        /* Texto verde para receitas. */
+        .gasto { color: red; }
+        /* Texto vermelho para gastos. */
+        h1 {color: gold;}
+    </style>
+</head>
+<body>
+    <h1>Controle Financeiro</h1>
+    <!-- Título principal da página. -->
+    <table>
+        <!-- Começa a tabela. -->
+        <thead>
+            <!-- Cabeçalho da tabela (a linha com os nomes das colunas). -->
+            <tr>
+                <th>Data</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Tipo</th>
+                <th>Valor (R$)</th>
+                <!-- Um título para cada coluna. -->
+            </tr>
+        </thead>
+        
+        <tbody>
+            <!-- Corpo da tabela: as linhas com os dados. -->
+            {% for t in transacoes %}
+            {# Repete o bloco abaixo para cada transação da lista "transacoes". Em cada volta, "t" é uma transação. #}
+            <tr>
+                <td>{{ t.data.strftime('%d/%m/%Y') }}</td>
+                {# Mostra a data no formato dia/mês/ano (ex.: 27/11/2026). #}
+                <td>{{ t.descricao }}</td>
+                {# Mostra a descrição. #}
+                <td>{{ t.categoria }}</td>
+                {# Mostra a categoria. #}
+                <td><span class="{{ t.tipo }}">{{ t.tipo }}</span></td>
+                {# Mostra o tipo; a classe (receita ou gasto) escolhe a cor. #}
+                <td>{{ "%.2f"|format(t.valor) }}</td>
+                {# Mostra o valor sempre com 2 casas decimais. #}
+            </tr>
+            {% else %}
+            {# O "else" do for só roda se a lista estiver vazia. #}
+            <tr><td colspan="5">Nenhuma transação cadastrada ainda.</td></tr>
+            {# colspan="5" faz a célula ocupar as 5 colunas. #}
+            {% endfor %}
+            {# Fim da repetição. #}
+        </tbody>
+    </table>
+</body>
+</html>
