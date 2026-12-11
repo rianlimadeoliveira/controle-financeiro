@@ -21,6 +21,26 @@
 <body>
     <h1>Controle Financeiro</h1>
     <!-- Título principal da página. -->
+     <h2>Nova transação</h2>
+<!-- Subtítulo da área do formulário. -->
+<form action="/adicionar" method="post">
+    <!-- Ao enviar, os dados vão para a rota /adicionar, pelo método POST (usado para enviar dados). -->
+    <input type="text" name="descricao" placeholder="Descrição" required maxlength="100">
+    <!-- Campo de texto. O "name" é o nome com que o Flask vai receber o dado. "required" = obrigatório. -->
+    <input type="number" name="valor" placeholder="Valor" step="0.01" min="0.01" required>
+    <!-- Campo numérico com centavos (step 0.01). Não aceita zero nem negativo. -->
+    <select name="tipo" required>
+        <option value="gasto">Gasto</option>
+        <option value="receita">Receita</option>
+    </select>
+    <!-- Lista de escolha. O "value" é o que vai para o banco (igual ao ENUM do MySQL). -->
+    <input type="text" name="categoria" placeholder="Categoria" required maxlength="50">
+    <!-- Campo de texto para a categoria, com limite de 50 caracteres (igual ao banco). -->
+    <input type="date" name="data" required>
+    <!-- Campo de data com calendário. -->
+    <button type="submit">Adicionar</button>
+    <!-- Botão que envia o formulário. -->
+</form>
     <table>
         <!-- Começa a tabela. -->
         <thead>
@@ -34,7 +54,7 @@
                 <!-- Um título para cada coluna. -->
             </tr>
         </thead>
-        
+
         <tbody>
             <!-- Corpo da tabela: as linhas com os dados. -->
             {% for t in transacoes %}

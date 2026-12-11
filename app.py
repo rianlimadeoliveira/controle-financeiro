@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 import mysql.connector
 # Conector que conversa com o MySQL.
 
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, request, redirect
 # render_template preenche um modelo HTML (da pasta templates) com dados.
 
 load_dotenv()
@@ -68,6 +68,37 @@ def listar_transacoes():
     return jsonify(buscar_transacoes())
     # Vai ser útil mais tarde, para o gráfico.
 
+@app.route("/adicionar", methods=["POST"])
+def adicionar():
+    # Rota que recebe o formulário. methods=["POST"] = só aceita envio de dados.
+    descricao = request.form["descricao"]
+    # Pega o que foi digitado no campo "descricao" do formulário.
+    valor = request.form["valor"]
+    # Pega o valor.
+    tipo = request.form["tipo"]
+    # Pega o tipo (gasto ou receita).
+    categoria = request.form["categoria"]
+    # Pega a categoria.
+    data = request.form["data"]
+    # Pega a data.
+
+    conexao = conectar()
+    # Abre a conexão com o banco.
+    cursor = conexao.cursor()
+    # Cria o cursor (o "mensageiro").
+    cursor.execute(
+        "INSERT INTO transacoes (descricao, valor, tipo, categoria, data) VALUES (%s, %s, %s, %s, %s)",
+        (descricao, valor, tipo, categoria, data),
+    )
+    # Guarda uma nova linha. Os %s são lacunas; os valores vão separados, na tupla.
+    # Isso protege contra SQL injection (alguém digitar um comando malicioso no campo).
+    conexao.commit()
+    # Salva de verdade. Sem o commit, o INSERT não fica guardado.
+    cursor.close()
+    conexao.close()
+    # Fecha tudo.
+    return redirect("/")
+    # Volta para a página inicial, que já mostra a transação nova.
 
 if __name__ == "__main__":
     # Só executa se o arquivo for rodado diretamente.
