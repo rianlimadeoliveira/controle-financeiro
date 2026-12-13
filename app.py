@@ -100,6 +100,25 @@ def adicionar():
     return redirect("/")
     # Volta para a página inicial, que já mostra a transação nova.
 
+@app.route("/excluir/<int:id>", methods=["POST"])
+def excluir(id):
+    # O <int:id> é uma "lacuna" no endereço: o número da linha chega aqui na variável id.
+    # Exemplo: /excluir/3 -> id vale 3. O "int" garante que só aceita números.
+    conexao = conectar()
+    # Abre a conexão com o banco.
+    cursor = conexao.cursor()
+    # Cria o cursor (o "mensageiro").
+    cursor.execute("DELETE FROM transacoes WHERE id = %s", (id,))
+    # Apaga SÓ a linha com este id. O WHERE é o que evita apagar tudo.
+    # A vírgula em (id,) é obrigatória: é assim que se cria uma tupla com um item só.
+    conexao.commit()
+    # Confirma a exclusão (o "carimbo").
+    cursor.close()
+    conexao.close()
+    # Fecha tudo.
+    return redirect("/")
+    # Volta para a página inicial, com a tabela atualizada.
+
 if __name__ == "__main__":
     # Só executa se o arquivo for rodado diretamente.
     app.run(debug=True)
