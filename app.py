@@ -54,12 +54,28 @@ def buscar_transacoes():
 
 @app.route("/")
 def inicio():
-    # Página inicial: agora mostra a tabela.
-    transacoes = buscar_transacoes()
+     transacoes = buscar_transacoes()
+     total_receitas = 0
+    # Caixinha das receitas, começa vazia (zero).
+     total_gastos = 0
+    # Caixinha dos gastos, começa vazia (zero).
+
+     for t in transacoes:
+        # Olha uma linha por vez. Em cada volta, "t" é uma transação.
+        if t["tipo"] == "receita":
+            # Se esta linha é uma receita...
+            total_receitas += t["valor"]
+            # ...coloca o valor na caixinha das receitas. (+= quer dizer "some a ela mesma").
+        else:
+            # Se não é receita (então é gasto)...
+            total_gastos += t["valor"]
+            # ...coloca o valor na caixinha dos gastos.
+
+     saldo = total_receitas - total_gastos
+    # Saldo = o que entrou menos o que saiu.
     # Busca as transações no banco.
-    return render_template("index.html", transacoes=transacoes)
-    # Preenche o modelo index.html com a lista e entrega a página pronta.
-    # O nome "transacoes" é o mesmo usado dentro do HTML.
+     return render_template("index.html", transacoes=transacoes, total_receitas=total_receitas, total_gastos=total_gastos, saldo=saldo)
+    # Entrega ao HTML a lista e os três totais, cada um com o seu nome.
 
 
 @app.route("/transacoes")

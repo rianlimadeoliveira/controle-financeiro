@@ -20,8 +20,16 @@
 </head>
 <body>
     <h1>Controle Financeiro</h1>
-    <!-- Título principal da página. -->
-     <h2>Nova transação</h2>
+    <div class="resumo">
+    <!-- Uma "caixa" que agrupa o resumo. -->
+    <p>Receitas: <span class="receita">R$ {{ "%.2f"|format(total_receitas) }}</span></p>
+    {# Mostra o total de receitas com 2 casas decimais, em verde. #}
+    <p>Gastos: <span class="gasto">R$ {{ "%.2f"|format(total_gastos) }}</span></p>
+    {# Mostra o total de gastos com 2 casas decimais, em vermelho. #}
+    <p>Saldo: <strong>R$ {{ "%.2f"|format(saldo) }}</strong></p>
+    {# Mostra o saldo em negrito. #}
+</div>
+    <h2>Nova transação</h2>
 <!-- Subtítulo da área do formulário. -->
 <form action="/adicionar" method="post">
     <!-- Ao enviar, os dados vão para a rota /adicionar, pelo método POST (usado para enviar dados). -->
